@@ -1,0 +1,33 @@
+
+# Eclipse IDE files
+.metadata/
+**/.settings/
+**/.classpath
+**/.project
+**/.factorypath
+**/.checkstyle
+
+# IntelliJ / VS Code
+.idea/
+*.iml
+.vscode/
+
+# Maven build output
+**/target/
+
+# Java compiled files
+*.class
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+application-local.yaml
+application-local.yml
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
