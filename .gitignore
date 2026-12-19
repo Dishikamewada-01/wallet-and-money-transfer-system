@@ -1,33 +1,50 @@
+# ---------- Build output ----------
+target/
+*.class
+*.jar
+*.war
+!.mvn/wrapper/maven-wrapper.jar
 
-# Eclipse IDE files
-.metadata/
-**/.settings/
-**/.classpath
-**/.project
-**/.factorypath
-**/.checkstyle
-
-# IntelliJ / VS Code
+# ---------- IntelliJ ----------
 .idea/
 *.iml
+*.iws
+*.ipr
+out/
+
+# ---------- Eclipse / STS ----------
+.metadata/
+.settings/
+.classpath
+.project
+.factorypath
+.checkstyle
+.sts4-cache/
+.apt_generated/
+
+# ---------- VS Code ----------
 .vscode/
 
-# Maven build output
-**/target/
-
-# Java compiled files
-*.class
-
-# Secrets and environment files
+# ---------- Secrets and environment ----------
 .env
 .env.*
 !.env.example
-application-local.yaml
-application-local.yml
+*.pem
+*.key
+*.p12
+*.jks
 
-# Logs
+# ---------- Local data ----------
+postgres-data/
+pgdata/
+
+# ---------- Logs ----------
 *.log
+logs/
 
-# Operating system files
+# ---------- OS files ----------
 .DS_Store
 Thumbs.db
+
+# ---------- Generated ----------
+HELP.md

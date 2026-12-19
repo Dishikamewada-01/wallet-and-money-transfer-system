@@ -1,3 +1,8 @@
-spring:
-  application:
-    name: mock-gateway
+server:
+  port: 8081
+
+gateway:
+  success-percent: 80
+  failed-percent: 10      # the rest (10%) becomes PENDING
+  pending-seconds: 30     # PENDING becomes SUCCESS after this time
+  timeout-delay-ms: 10000 # sleep time for the TIMEOUT case
