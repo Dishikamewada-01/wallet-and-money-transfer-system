@@ -1,6 +1,7 @@
 package com.wallet.walletservice.wallet;
 
 import java.util.Collection;
+
 import java.util.List;
 import java.util.Optional;
 
@@ -27,4 +28,7 @@ public interface WalletRepository extends JpaRepository<Wallet, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select w from Wallet w where w.id in :ids order by w.id")
     List<Wallet> findAllByIdForUpdate(@Param("ids") Collection<Long> ids);
+    
+    @Query("select w.id from Wallet w where w.user.id = :userId")
+    Optional<Long> findIdByUserId(@Param("userId") Long userId);
 }
