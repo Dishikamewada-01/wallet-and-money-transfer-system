@@ -1,3 +1,4 @@
+
 spring:
   application:
     name: wallet-service
@@ -21,6 +22,11 @@ app:
   jwt:
     secret: ${JWT_SECRET}
     expiry-seconds: 86400
+
+gateway:
+  base-url: ${GATEWAY_BASE_URL:http://localhost:8081}
+  connect-timeout-ms: 2000
+  read-timeout-ms: 5000
 
 server:
   port: 8080
