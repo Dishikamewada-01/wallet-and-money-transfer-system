@@ -44,4 +44,7 @@ BigDecimal sumAmountSince(@Param("walletId") Long walletId,
                       @Param("types") Collection<TransactionType> types,
                       @Param("statuses") Collection<TransactionStatus> statuses,
                       @Param("since") Instant since);
+
+List<WalletTransaction> findTop50ByStatusAndTypeAndCreatedAtBeforeOrderByCreatedAtAsc(
+        TransactionStatus status, TransactionType type, Instant before);
 }

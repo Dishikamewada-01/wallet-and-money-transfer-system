@@ -57,6 +57,18 @@ public class PaymentService {
         if (record == null) {
             throw new PaymentNotFoundException(gatewayRef);
         }
+        return toStatusResponse(record);
+    }
+
+    public PaymentStatusResponse getStatusByOrderId(String orderId) {
+        PaymentRecord record = byOrderId.get(orderId);
+        if (record == null) {
+            throw new PaymentNotFoundException(orderId);
+        }
+        return toStatusResponse(record);
+    }
+
+    private PaymentStatusResponse toStatusResponse(PaymentRecord record) {
         Instant now = Instant.now();
         return new PaymentStatusResponse(record.gatewayRef(), record.orderId(),
                 record.currentStatus(now, props.pendingSeconds()),

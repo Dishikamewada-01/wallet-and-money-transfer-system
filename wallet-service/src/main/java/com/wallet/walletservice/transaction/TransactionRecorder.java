@@ -1,6 +1,7 @@
 package com.wallet.walletservice.transaction;
 
 import java.math.BigDecimal;
+
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.wallet.walletservice.common.exception.ApiException;
+import com.wallet.walletservice.common.util.ReferenceIds;
 import com.wallet.walletservice.ledger.EntryType;
 import com.wallet.walletservice.ledger.LedgerEntry;
 import com.wallet.walletservice.ledger.LedgerEntryRepository;
@@ -76,7 +78,7 @@ public class TransactionRecorder {
         User user = userRepository.getReferenceById(userId);
 
         WalletTransaction tx = new WalletTransaction(
-                newReferenceId(), TransactionType.ADD_MONEY, amount,
+        		ReferenceIds.newTransactionReference(), TransactionType.ADD_MONEY, amount,
                 systemWallet, userWallet, user, key, null);
         tx.markPending();
         transactionRepository.save(tx);
@@ -158,12 +160,5 @@ public class TransactionRecorder {
                         "WALLET_NOT_FOUND", "Wallet not found"));
     }
 
-    // example: TXN20261220A1B2C3D4
-    private String newReferenceId() {
-        String date = LocalDate.now(ZoneOffset.UTC)
-                .format(DateTimeFormatter.BASIC_ISO_DATE);
-        String random = UUID.randomUUID().toString()
-                .replace("-", "").substring(0, 8).toUpperCase();
-        return "TXN" + date + random;
-    }
+   
 }

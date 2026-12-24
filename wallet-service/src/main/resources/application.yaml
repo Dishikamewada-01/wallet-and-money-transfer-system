@@ -21,7 +21,13 @@ spring:
 app:
   jwt:
     secret: ${JWT_SECRET}
-    expiry-seconds: 86400
+    expiry-seconds: 900
+
+  reconciliation:
+    enabled: true
+    interval-ms: 30000
+    min-age-seconds: 20
+    not-found-after-minutes: 1
 
 gateway:
   base-url: ${GATEWAY_BASE_URL:http://localhost:8081}

@@ -1,6 +1,7 @@
 package com.wallet.walletservice.wallet;
 
 import java.math.BigDecimal;
+
 import java.math.RoundingMode;
 import java.util.Optional;
 
@@ -9,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import com.wallet.walletservice.common.exception.ApiException;
+import com.wallet.walletservice.common.util.IdempotencyKeys;
 import com.wallet.walletservice.gateway.GatewayResult;
 import com.wallet.walletservice.gateway.PaymentGateway;
 import com.wallet.walletservice.transaction.TransactionRecorder;
@@ -28,7 +30,7 @@ public class AddMoneyService {
     // NO @Transactional here: we must not hold a DB transaction during the HTTP call
     public TransactionResponse addMoney(Long userId, String idempotencyKey,
                                         BigDecimal rawAmount) {
-        String key = validateKey(idempotencyKey);
+    	String key = IdempotencyKeys.validate(idempotencyKey);
         BigDecimal amount = rawAmount.setScale(2, RoundingMode.UNNECESSARY);
 
         // 1. same key again? return the old result, no new charge
@@ -61,16 +63,5 @@ public class AddMoneyService {
         };
     }
 
-    private String validateKey(String key) {
-        if (key == null || key.isBlank()) {
-            throw new ApiException(HttpStatus.BAD_REQUEST,
-                    "MISSING_IDEMPOTENCY_KEY", "Idempotency-Key header is required");
-        }
-        String trimmed = key.trim();
-        if (trimmed.length() > 80) {
-            throw new ApiException(HttpStatus.BAD_REQUEST,
-                    "INVALID_IDEMPOTENCY_KEY", "Idempotency-Key must be at most 80 characters");
-        }
-        return trimmed;
-    }
+    
 }

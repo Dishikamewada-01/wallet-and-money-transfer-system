@@ -37,7 +37,6 @@ public class MockPaymentGateway implements PaymentGateway {
             return new GatewayResult(res.gatewayRef(), toStatus(res.status()), res.message());
 
         } catch (ResourceAccessException e) {
-            // timeout or connection problem: the payment may or may not have happened
             log.warn("Gateway charge did not respond for order {}: {}", orderId, e.getMessage());
             return GatewayResult.of(GatewayStatus.UNKNOWN, "Gateway did not respond in time");
 
@@ -49,9 +48,18 @@ public class MockPaymentGateway implements PaymentGateway {
 
     @Override
     public GatewayResult getChargeStatus(String gatewayRef) {
+        return fetchStatus("/mock/payments/{id}", gatewayRef);
+    }
+
+    @Override
+    public GatewayResult getChargeStatusByOrder(String orderId) {
+        return fetchStatus("/mock/payments/by-order/{id}", orderId);
+    }
+
+    private GatewayResult fetchStatus(String uriTemplate, String id) {
         try {
             GatewayStatusResponse res = client.get()
-                    .uri("/mock/payments/{ref}", gatewayRef)
+                    .uri(uriTemplate, id)
                     .retrieve()
                     .body(GatewayStatusResponse.class);
             if (res == null) {
@@ -60,14 +68,14 @@ public class MockPaymentGateway implements PaymentGateway {
             return new GatewayResult(res.gatewayRef(), toStatus(res.status()), null);
 
         } catch (ResourceAccessException e) {
-            log.warn("Gateway status check did not respond for {}: {}", gatewayRef, e.getMessage());
+            log.warn("Gateway status check did not respond for {}: {}", id, e.getMessage());
             return GatewayResult.of(GatewayStatus.UNKNOWN, "Gateway did not respond in time");
 
         } catch (RestClientResponseException e) {
             if (e.getStatusCode().value() == 404) {
                 return GatewayResult.of(GatewayStatus.NOT_FOUND, "Gateway has no record");
             }
-            log.warn("Gateway status error for {}: {}", gatewayRef, e.getStatusCode());
+            log.warn("Gateway status error for {}: {}", id, e.getStatusCode());
             return GatewayResult.of(GatewayStatus.UNKNOWN, "Gateway error");
         }
     }
@@ -84,8 +92,6 @@ public class MockPaymentGateway implements PaymentGateway {
         };
     }
 
-    // 4xx: the gateway rejected our request, so nothing was charged -> FAILED
-    // 5xx: the gateway broke, we do not know what happened -> UNKNOWN
     private GatewayResult fromHttpError(HttpStatusCode status) {
         if (status.is4xxClientError()) {
             return GatewayResult.of(GatewayStatus.FAILED, "Gateway rejected the request");

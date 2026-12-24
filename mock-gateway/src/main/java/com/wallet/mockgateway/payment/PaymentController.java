@@ -28,4 +28,10 @@ public class PaymentController {
     public PaymentStatusResponse status(@PathVariable String gatewayRef) {
         return paymentService.getStatus(gatewayRef);
     }
+    
+    @GetMapping("/by-order/{orderId}")
+    public PaymentStatusResponse statusByOrder(@PathVariable String orderId) {
+        return paymentService.getStatusByOrderId(orderId);
+    }
+    
 }
