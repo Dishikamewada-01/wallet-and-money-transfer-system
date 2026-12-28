@@ -13,6 +13,7 @@ import com.wallet.walletservice.common.util.ReferenceIds;
 import com.wallet.walletservice.ledger.EntryType;
 import com.wallet.walletservice.ledger.LedgerEntry;
 import com.wallet.walletservice.ledger.LedgerEntryRepository;
+import com.wallet.walletservice.rules.RuleService;
 import com.wallet.walletservice.transaction.TransactionResponse;
 import com.wallet.walletservice.transaction.TransactionType;
 import com.wallet.walletservice.transaction.WalletTransaction;
@@ -29,15 +30,18 @@ public class TransferExecutor {
     private final WalletRepository walletRepository;
     private final LedgerEntryRepository ledgerEntryRepository;
     private final UserRepository userRepository;
+    private final RuleService ruleService;
 
     public TransferExecutor(WalletTransactionRepository transactionRepository,
                             WalletRepository walletRepository,
                             LedgerEntryRepository ledgerEntryRepository,
-                            UserRepository userRepository) {
+                            UserRepository userRepository,
+                            RuleService ruleService) {
         this.transactionRepository = transactionRepository;
         this.walletRepository = walletRepository;
         this.ledgerEntryRepository = ledgerEntryRepository;
         this.userRepository = userRepository;
+        this.ruleService = ruleService;
     }
 
     // quick check before any lock
@@ -73,7 +77,7 @@ public class TransferExecutor {
             return existing.get();
         }
 
-        // 4. business checks, on the locked and fresh balances
+        // 4. checks, on the locked and fresh balances
         if (!sender.isActive()) {
             throw new ApiException(HttpStatus.FORBIDDEN,
                     "WALLET_FROZEN", "Your wallet is frozen");
@@ -82,10 +86,16 @@ public class TransferExecutor {
             throw new ApiException(HttpStatus.BAD_REQUEST,
                     "RECEIVER_UNAVAILABLE", "Receiver cannot receive money right now");
         }
+
+        ruleService.checkPerTransactionLimit(amount);
+
         if (sender.getBalance().compareTo(amount) < 0) {
             throw new ApiException(HttpStatus.BAD_REQUEST,
                     "INSUFFICIENT_BALANCE", "Wallet balance is not enough for this transfer");
         }
+
+        ruleService.checkMinBalance(sender.getBalance().subtract(amount));
+        ruleService.checkDailyLimit(senderWalletId, amount);
 
         // 5. save the transaction and move the money
         User initiator = userRepository.getReferenceById(senderUserId);
