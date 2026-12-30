@@ -1,6 +1,8 @@
 package com.wallet.walletservice.rules;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
@@ -58,7 +60,10 @@ public class RuleService {
         }
 
         if (used.add(amount).compareTo(limit) > 0) {
-            BigDecimal remaining = limit.subtract(used).max(BigDecimal.ZERO);
+            // always show 2 decimal places, even when the answer is zero
+            BigDecimal remaining = limit.subtract(used)
+                    .max(BigDecimal.ZERO)
+                    .setScale(2, RoundingMode.HALF_UP);
             throw new ApiException(HttpStatus.BAD_REQUEST, "DAILY_LIMIT_EXCEEDED",
                     "Daily limit of " + limit.toPlainString()
                             + " exceeded. You can still send " + remaining.toPlainString() + " today");
@@ -79,7 +84,7 @@ public class RuleService {
         return ruleRepository.findByRuleTypeAndActiveTrue(type).map(TransferRule::getValue);
     }
 
-    private java.time.Instant startOfToday() {
+    private Instant startOfToday() {
         return LocalDate.now(zone).atStartOfDay(zone).toInstant();
     }
 }

@@ -40,4 +40,9 @@ public class TransferRule {
     public RuleType getRuleType() { return ruleType; }
     public BigDecimal getValue() { return value; }
     public boolean isActive() { return active; }
+    public TransferRule(RuleType ruleType, BigDecimal value, boolean active) {
+        this.ruleType = ruleType;
+        this.value = value;
+        this.active = active;
+    }
 }
