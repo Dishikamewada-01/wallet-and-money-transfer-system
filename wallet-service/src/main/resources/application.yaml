@@ -29,8 +29,8 @@ app:
   reconciliation:
     enabled: true
     interval-ms: 30000
-    min-age-seconds: 20
-    not-found-after-minutes: 1
+    min-age-seconds: 60
+    not-found-after-minutes: 10
 
 gateway:
   base-url: ${GATEWAY_BASE_URL:http://localhost:8081}
